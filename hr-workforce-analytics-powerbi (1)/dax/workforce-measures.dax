@@ -1,0 +1,48 @@
+// Run in DAX Query View with the original HR model open.
+// The eight query-scoped measures below use the expressions saved in the model.
+DEFINE
+    MEASURE 'HRDataset_v14'[Total Employees] =
+        COUNTROWS(HRDataset_v14)
+
+    MEASURE 'HRDataset_v14'[Active Headcount] =
+        CALCULATE(
+            COUNTROWS(HRDataset_v14),
+            HRDataset_v14[Termd] = 0
+        )
+
+    MEASURE 'HRDataset_v14'[Terminated Employees] =
+        CALCULATE(
+            COUNTROWS(HRDataset_v14),
+            HRDataset_v14[Termd] = 1
+        )
+
+    MEASURE 'HRDataset_v14'[Attrition Rate] =
+        DIVIDE(
+            [Terminated Employees],
+            [Total Employees],
+            0
+        )
+
+    MEASURE 'HRDataset_v14'[Average Salary] =
+        AVERAGE(HRDataset_v14[Salary])
+
+    MEASURE 'HRDataset_v14'[Count of PerformanceScore average per Department] =
+        AVERAGEX(
+        	KEEPFILTERS(VALUES('HRDataset_v14'[Department])),
+        	CALCULATE(COUNTA('HRDataset_v14'[PerformanceScore]))
+        )
+
+    MEASURE 'HRDataset_v14'[Male Count] =
+        CALCULATE(COUNTROWS(HRDataset_v14), HRDataset_v14[Gender Label] = "Male") * -1
+
+    MEASURE 'HRDataset_v14'[Female Count] =
+        CALCULATE(COUNTROWS(HRDataset_v14), HRDataset_v14[Gender Label] = "Female")
+
+EVALUATE
+    ROW (
+        "Total Employees", [Total Employees],
+        "Active Headcount", [Active Headcount],
+        "Terminated Employees", [Terminated Employees],
+        "Attrition Rate", [Attrition Rate],
+        "Average Salary", [Average Salary]
+    )
